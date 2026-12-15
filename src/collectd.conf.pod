@@ -1702,7 +1702,70 @@ UDP-Port to connect to. Defaults to B<323>.
 
 Connection timeout in seconds. Defaults to B<2>.
 
+=item B<Socket> I<Path>
+
+Path of the Unix domain command socket of B<chronyd>, for example
+F</run/chrony/chronyd.sock>. When this option is set, the plugin uses this
+socket instead of UDP. You cannot use this option together with B<Host> or
+B<Port>.
+
+B<chronyd> answers some requests only on this socket, for example the server
+statistics and the client log (see below). The plugin binds its own socket
+F<collectd.I<PID>.sock> in the directory of the B<chronyd> socket, as B<chronyc>
+does, and removes it at shutdown. Thus I<collectd> must have write access to
+this directory.
+
+=item B<ServerStats> B<true>|B<false>
+
+Report the server statistics of B<chronyd> (the B<serverstats> command of
+B<chronyc>): received and dropped NTP requests, command requests and NTS-KE
+connections, dropped client log records and the counters of the timestamps.
+B<chronyd> answers this request only on the Unix domain socket (see B<Socket>)
+or when B<opencommands> allows it. Defaults to B<false>.
+
+=item B<Clients> B<true>|B<false>
+
+Read the full client log of B<chronyd> (the B<clients> command of B<chronyc>)
+and report aggregates: the number of NTP and NTS clients, and the number of
+clients by the time since their last NTP request, by the mean interval between
+their NTP requests and by the number of their dropped NTP requests. The
+aggregates use cumulative buckets with the type instances
+C<clients_last_ntp_le_>I<Bound>, C<clients_ntp_interval_le_>I<Bound> and
+C<clients_ntp_drops_le_>I<Bound> (C<_le_inf> for all clients), and the same
+bucket bounds as I<chrony_exporter>. B<chronyd>
+answers this request only on the Unix domain socket (see B<Socket>). Defaults
+to B<false>.
+
+B<chronyd> returns eight clients for each request. On a busy server the client
+log can have more than 100,000 entries, thus one read can need more than 10,000
+requests. Use B<ClientsInterval> to read the client log less frequently.
+
+=item B<ClientsInterval> I<Seconds>
+
+Read the client log at most once in this interval. Defaults to B<0>, which
+reads the client log in each read interval.
+
+=item B<NTPData> B<true>|B<false>
+
+Report the NTP data of each NTP source (the B<ntpdata> command of B<chronyc>):
+the offset, the delay and the dispersion of the last measurement, the response
+time of the source and the jitter asymmetry. B<chronyd> answers this request
+only on the Unix domain socket (see B<Socket>). Defaults to B<false>.
+
+=item B<AuthData> B<true>|B<false>
+
+Report the authentication data of each NTP source (the B<authdata> command of
+B<chronyc>): the mode, the key, the NTS-KE attempts, the time since the last
+NTS-KE, the NTS cookies and the NAK flag. B<chronyd> answers this request only
+on the Unix domain socket (see B<Socket>). Defaults to B<false>.
+
 =back
+
+Independent of these options, the plugin reports the residual frequency and
+the leap status of B<chronyd>, and for each source the polling interval, the
+last sample, and the values of the B<sourcestats> command. The values of a
+source that are not in earlier versions of the plugin use the source address
+as the plugin instance.
 
 =head2 Plugin Connectivity
 
