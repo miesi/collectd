@@ -416,6 +416,8 @@
 #	ServerStats false
 #	Clients false
 #	ClientsInterval 0
+#	NTPData false
+#	AuthData false
 #</Plugin>
 
 #<Plugin connectivity>
